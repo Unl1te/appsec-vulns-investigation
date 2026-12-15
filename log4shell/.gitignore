@@ -1,0 +1,20 @@
+# Generated scan reports and runtime callback evidence
+reports/runtime/*.jsonl
+reports/scans/*
+!reports/scans/.gitkeep
+.trivy-cache/
+
+# Gradle outputs
+app/**/.gradle/
+app/**/build/
+
+# Curated scan evidence from the recorded Log4Shell experiment
+!reports/scans/semgrep-vulnerable.json
+!reports/scans/semgrep-fixed.json
+!reports/scans/trivy-vulnerable.json
+!reports/scans/trivy-fixed.json
+!reports/scans/zap-vulnerable.json
+!reports/scans/zap-fixed.json
+!reports/scans/zap-vulnerable.html
+!reports/scans/zap-fixed.html
+!reports/scans/ldap-callback-evidence.jsonl

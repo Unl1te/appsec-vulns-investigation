@@ -1,0 +1,61 @@
+services:
+  ldap-canary:
+    build:
+      context: ./tools/ldap-canary
+    image: log4shell-ldap-canary:local
+    expose:
+      - "1389"
+    volumes:
+      - ./reports/runtime:/events
+    networks:
+      - lab
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 1389), 2).close()"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  vulnerable:
+    profiles: ["demo"]
+    build:
+      context: ./app/vulnerable
+    image: log4shell-vulnerable:local
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      ldap-canary:
+        condition: service_healthy
+    networks:
+      - lab
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  fixed:
+    build:
+      context: ./app/fixed
+    image: log4shell-fixed:local
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      ldap-canary:
+        condition: service_healthy
+    networks:
+      - lab
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  lab:
+    name: log4shell-lab
+    driver: bridge

@@ -1,0 +1,2 @@
+{"evidence": "LDAP request received; no LDAP entry or remote class was returned", "message_id": 2, "operation": "search", "peer": "172.18.0.4:49828", "timestamp": "2026-12-15T07:10:00.513976+00:00"}
+{"evidence": "LDAP request received; no LDAP entry or remote class was returned", "message_id": 3, "operation": "ldap-op-0x42", "peer": "172.18.0.4:49828", "timestamp": "2026-12-15T07:10:00.517193+00:00"}
