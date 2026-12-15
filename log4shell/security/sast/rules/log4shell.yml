@@ -1,0 +1,17 @@
+rules:
+  - id: java.untrusted-header-concatenated-into-log4j-message
+    languages:
+      - java
+    severity: ERROR
+    message: >-
+      Untrusted request data is concatenated into a Log4j message. Use a maintained
+      Log4j release, validate the value, and use parameterized logging.
+    metadata:
+      category: security
+      technology:
+        - spring
+        - log4j
+      cwe:
+        - "CWE-917: Improper Neutralization of Special Elements used in an Expression Language Statement"
+      owasp: "A03:2021 - Injection"
+    pattern: $LOGGER.info($MESSAGE + $INPUT)

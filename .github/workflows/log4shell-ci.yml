@@ -1,0 +1,35 @@
+name: Log4Shell CI
+
+on:
+  push:
+    branches: ["main", "feature/log4shell"]
+    paths:
+      - "log4shell/**"
+      - ".github/workflows/log4shell-ci.yml"
+  pull_request:
+    paths:
+      - "log4shell/**"
+      - ".github/workflows/log4shell-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  log4shell-regression:
+    name: Build fixed app and run exploit regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run Log4Shell CI script
+        run: bash log4shell/scripts/ci.sh
+
+      - name: Collect Docker diagnostics on failure
+        if: failure()
+        working-directory: log4shell
+        run: |
+          docker compose ps || true
+          docker compose logs --no-color || true
