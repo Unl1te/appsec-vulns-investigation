@@ -1,0 +1,22 @@
+name: XSS fixed application
+
+on:
+  push:
+    paths:
+      - 'xss/**'
+      - '.github/workflows/xss-ci.yml'
+  pull_request:
+    paths:
+      - 'xss/**'
+      - '.github/workflows/xss-ci.yml'
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: xss
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run fixed-image regression test
+        run: bash scripts/ci.sh

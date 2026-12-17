@@ -1,0 +1,7 @@
+services:
+  xss-demo:
+    build: .
+    environment:
+      JWT_SECRET: local-lab-secret
+    ports:
+      - "127.0.0.1:3001:3000"
