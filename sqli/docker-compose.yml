@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  vulnerable:
+    profiles: ["demo"]
+    build:
+      context: ./app/vulnerable
+    image: sqli-vulnerable:local
+    environment:
+      DB_HOST: db
+    ports:
+      - "127.0.0.1:8081:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - lab
+
+  fixed:
+    build:
+      context: ./app/fixed
+    image: sqli-fixed:local
+    environment:
+      DB_HOST: db
+    ports:
+      - "127.0.0.1:8082:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - lab
+
+networks:
+  lab:
+    name: sqli-lab
+    driver: bridge

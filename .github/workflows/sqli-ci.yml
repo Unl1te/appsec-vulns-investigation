@@ -1,0 +1,23 @@
+name: sqli-ci
+
+on:
+  push:
+    paths:
+      - 'sqli/**'
+      - '.github/workflows/sqli-ci.yml'
+  pull_request:
+    paths:
+      - 'sqli/**'
+      - '.github/workflows/sqli-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sqli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the fixed app, run exploit regression tests, fail if any exploit succeeds
+        run: ./scripts/ci.sh

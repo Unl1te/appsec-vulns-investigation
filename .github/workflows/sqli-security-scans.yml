@@ -1,0 +1,57 @@
+name: sqli-security-scans
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sqli/**'
+      - '.github/workflows/sqli-security-scans.yml'
+
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sqli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep SAST (vulnerable vs fixed)
+        run: ./scripts/scan-sast.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-reports
+          path: sqli/reports/scans/semgrep-*.json
+
+  sca:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sqli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy SCA (both images)
+        run: ./scripts/scan-sca.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports
+          path: sqli/reports/scans/trivy-*.json
+
+  dast:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sqli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: docker compose --profile demo up -d --build
+      - name: OWASP ZAP full scan (vulnerable vs fixed)
+        run: ./scripts/scan-dast.sh
+      - name: Stop the stack
+        if: always()
+        run: ./scripts/stop.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-reports
+          path: sqli/reports/scans/zap-*
