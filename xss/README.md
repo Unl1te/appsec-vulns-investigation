@@ -1,34 +1,59 @@
-# Cross-Site Scripting (XSS)
+# XSS lab: fixed version
 
-## Task
-Select a reproducible vulnerable application, deploy it in Docker, demonstrate XSS in a controlled local environment, analyze the root cause in the source code, implement a secure fix, and verify the fix with automated regression tests.
+This folder contains the fixed version of the reflected-XSS lab. It runs only on
+localhost and is intended for coursework and security testing.
 
-## Vulnerability Information
-- **Application / repository:** [To be filled in]
-- **Application version / commit:** [To be filled in]
-- **Vulnerability name / XSS type:** [To be filled in: reflected, stored, or DOM-based]
-- **CWE:** [To be filled in]
-- **CVE (if applicable):** [To be filled in; do not invent one for a generic weakness]
-- **CVSS version, score and vector:** [To be filled in]
-- **Affected component / code location:** [To be filled in]
-- **Root cause:** [To be filled in]
-- **Attack surface / scenario:** [To be filled in]
-- **Impact:** [To be filled in]
+## Run the fixed version
 
-## Implementation
-- **Docker setup:** [To be filled in]
-- **PoC:** [Add files / instructions]
-- **Secure fix:** [Describe the fix and link to changed code]
-- **Defense in depth:** [To be filled in]
-- **Regression tests:** [Add tests / instructions]
-- **CI command or workflow:** [To be filled in]
+From this folder:
 
-## Security Scanning
-- **SAST tool and findings:** [To be filled in]
-- **DAST tool and findings:** [To be filled in]
-- **Dependency / container scan (if applicable):** [To be filled in]
-- **Manual vs. automated findings:** [To be filled in]
+```bash
+docker compose up -d --build
+python3 tests/regression.py
+```
 
-## Evidence
-- **Screenshots / evidence:** [Add files or links]
-- **Docker Hub image:** [Link, when published]
+Open <http://127.0.0.1:3000/search> in a browser. Enter this harmless test payload:
+
+```html
+<img src=x onerror="document.title='XSS EXECUTED'">
+```
+
+The fixed application displays the payload as text. It must not change the browser
+title. Stop the container when finished:
+
+```bash
+docker compose down
+```
+
+The original vulnerable behavior is documented below for comparison. Do not expose
+the vulnerable build to the public internet.
+
+## Run the vulnerable copy
+
+The original source is in `vulnerable/` and listens on port 3001.
+
+```bash
+cd vulnerable
+docker compose up -d --build
+python3 tests/poc.py
+```
+
+Open <http://127.0.0.1:3001/search>, submit the payload, and observe the title
+change to `XSS EXECUTED`. Stop it with:
+
+```bash
+docker compose down
+```
+
+## Checks and scans
+
+The fixed service regression test is run by `scripts/ci.sh` and the workflow in
+the repository root at `.github/workflows/xss-ci.yml`.
+
+Saved scan results are in `scans/` and `semgrep-fixed.json`.
+
+```bash
+docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config auto --json --output /src/semgrep-fixed.json /src
+trivy image --format json --output scans/trivy-fixed.json zirobit/xss-demo:fixed
+```
+
