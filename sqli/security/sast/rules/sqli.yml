@@ -1,15 +1,13 @@
 rules:
-  - id: sqli-string-concat-in-execute
+  - id: sqli-string-concatenation
     languages: [python]
     severity: ERROR
     message: >
-      SQL query is built by concatenating untrusted input into the query string
-      and passed to execute(). This allows SQL Injection (CWE-89). Use a
-      parameterized query instead, e.g. cur.execute("... WHERE x = %s", (value,)).
+      An SQL query is built by concatenating untrusted input into a string
+      ("..." + variable). This allows SQL Injection (CWE-89). Use a parameterized
+      query instead, e.g. cur.execute("... WHERE x = %s", (value,)).
     metadata:
       cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
       owasp: "A03:2021 - Injection"
-      references:
-        - https://cwe.mitre.org/data/definitions/89.html
     patterns:
-      - pattern: $CURSOR.execute("..." + ...)
+      - pattern: '"..." + ...'
