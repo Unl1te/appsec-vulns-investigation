@@ -48,4 +48,4 @@ docker compose --profile demo up -d --build
 
 ## Evidence
 - **Screenshots / evidence:** see `reports/scans/` (scan outputs) and the screenshots folder in the report.
-- **Docker Hub image:** [link, when published]
+- **Docker Hub image:** https://hub.docker.com/r/eclipsseii/sqli-fixed
